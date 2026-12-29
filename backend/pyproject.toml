@@ -1,0 +1,22 @@
+[project]
+name = "phishtrace-backend"
+version = "0.1.0"
+description = "PhishTrace Single Email Investigation Backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.12",
+    "uvicorn[standard]==0.34.2",
+    "pydantic==2.12.5",
+    "pydantic-settings==2.8.1",
+    "python-multipart==0.0.20",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "httpx==0.28.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
