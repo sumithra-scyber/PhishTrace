@@ -1,13 +1,47 @@
+from collections.abc import Generator
 from email.message import EmailMessage
 from unittest.mock import patch
 
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.core.exceptions import EmailParsingError
+from app.db.base import Base
+from app.db.dependencies import get_db
+from app.db.models import investigation as _investigation_models  # noqa: F401
 from app.main import app
 from app.schemas.analysis import AnalysisResult, AnalysisStatus, ModuleResult, ModuleStatus
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _isolated_test_db() -> Generator[None, None, None]:
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+
+    def override_get_db() -> Generator[Session, None, None]:
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        yield
+    finally:
+        app.dependency_overrides.clear()
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
 
 
 def _sample_eml_bytes() -> bytes:

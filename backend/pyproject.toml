@@ -9,7 +9,7 @@ dependencies = [
     "pydantic==2.12.5",
     "pydantic-settings==2.8.1",
     "python-multipart==0.0.20",
-    "sqlalchemy==2.0.40",
+    "sqlalchemy==2.0.48",
     "alembic==1.15.2",
     "psycopg[binary]==3.2.10",
 ]

@@ -68,5 +68,5 @@ def test_alembic_config_and_base_metadata() -> None:
     cfg = Config(str(alembic_ini))
     cfg.set_main_option("script_location", str(backend_dir / "alembic"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == []
+    assert script.get_heads() == ["0002_create_indicators"]
     assert Base.metadata is not None
