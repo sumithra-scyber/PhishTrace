@@ -4,6 +4,7 @@ from collections.abc import Callable
 from app.modules.attachment_analysis.analyzer import analyze_attachments
 from app.modules.content_analysis.analyzer import analyze_content
 from app.modules.header_analysis.analyzer import analyze_headers
+from app.modules.risk_assessment.risk_assessment import assess_risk
 from app.modules.url_analysis.analyzer import analyze_urls
 from app.schemas.analysis import (
     AnalysisResult,
@@ -65,10 +66,13 @@ def run_email_analysis(parsed: ParsedEmail) -> AnalysisResult:
     else:
         overall_status = AnalysisStatus.PARTIAL
 
+    risk_assessment = assess_risk(module_results, overall_status)
+
     return AnalysisResult(
         analysis_id=str(uuid.uuid4()),
         status=overall_status,
         total_findings=len(all_findings),
         module_results=module_results,
         findings=all_findings,
+        risk_assessment=risk_assessment,
     )

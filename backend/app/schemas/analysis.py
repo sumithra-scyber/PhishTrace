@@ -4,6 +4,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field
 
 from app.schemas.findings import Finding
+from app.schemas.risk import RiskAssessment
 
 
 class ModuleStatus(StrEnum):
@@ -39,4 +40,5 @@ class AnalysisResult(BaseModel):
     total_findings: int = 0
     module_results: list[ModuleResult] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
+    risk_assessment: RiskAssessment | None = None
     executed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
